@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Galicia Trip — Aug 2026</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+<style>
+  :root{
+    --navy:#1b2a4a; --gold:#c8a35a; --bg:#f7f5f0; --card:#ffffff;
+    --text:#2a2a2a; --muted:#6b6b6b; --line:#e6e2d8; --accent:#8a9a5b;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.5;
+  }
+  header{
+    background:var(--navy); color:#fff; padding:28px 20px 22px;
+    text-align:center;
+  }
+  header h1{margin:0 0 4px; font-size:1.5rem; letter-spacing:0.5px;}
+  header p{margin:0; color:#cbd3e0; font-size:0.9rem;}
+  .wrap{max-width:640px; margin:0 auto; padding:16px;}
+  .day-nav{
+    display:flex; overflow-x:auto; gap:8px; padding:12px 16px; background:var(--navy);
+    -webkit-overflow-scrolling:touch;
+  }
+  .day-nav a{
+    flex:0 0 auto; color:#fff; background:rgba(255,255,255,0.12); text-decoration:none;
+    padding:6px 12px; border-radius:14px; font-size:0.78rem; white-space:nowrap;
+  }
+  h2.section{
+    font-size:1.05rem; color:var(--navy); margin:28px 0 10px; padding-bottom:6px;
+    border-bottom:2px solid var(--gold);
+  }
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:16px; margin-bottom:12px; box-shadow:0 1px 3px rgba(0,0,0,0.04);
+  }
+  .card-title{font-weight:700; font-size:1.02rem; color:var(--navy); margin-bottom:2px;}
+  .card-sub{color:var(--muted); font-size:0.85rem; margin-bottom:10px;}
+  .row{display:flex; justify-content:space-between; gap:12px; padding:4px 0; font-size:0.92rem; border-top:1px dashed var(--line);}
+  .row:first-of-type{border-top:none;}
+  .row .k{color:var(--muted); flex:0 0 40%;}
+  .row .v{text-align:right; flex:1;}
+  .badge{
+    display:inline-block; background:var(--accent); color:#fff; font-size:0.72rem;
+    padding:2px 9px; border-radius:10px; margin-left:6px; vertical-align:middle;
+  }
+  .conf{
+    background:#fbf6e9; border:1px solid var(--gold); border-radius:8px; padding:8px 12px;
+    font-size:0.88rem; margin-top:8px;
+  }
+  .conf b{color:#8a6d1f;}
+  a.link{color:#2b5aa0; text-decoration:none;}
+  a.link:active{opacity:0.7;}
+  .timeline{position:relative; margin-left:8px; padding-left:20px; border-left:2px solid var(--line);}
+  .tl-item{position:relative; margin-bottom:16px;}
+  .tl-item::before{
+    content:""; position:absolute; left:-25px; top:4px; width:10px; height:10px;
+    border-radius:50%; background:var(--gold); border:2px solid var(--navy);
+  }
+  .tl-date{font-weight:700; color:var(--navy); font-size:0.9rem;}
+  .tl-desc{font-size:0.88rem; color:var(--text);}
+  .act-card{border-left:4px solid var(--accent);}
+  .act-card.picked{border-left:4px solid var(--gold); background:#fffdf6;}
+  .act-card.alt{border-left:4px solid #cbbf9a;}
+  .pick-tag{background:var(--gold); color:#fff; font-size:0.7rem; padding:2px 8px; border-radius:8px; font-weight:700;}
+  .num{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:22px; height:22px; border-radius:50%; background:var(--navy); color:#fff;
+    font-size:0.75rem; font-weight:700; margin-right:8px; flex:0 0 auto; vertical-align:middle;
+  }
+  .num.cave{background:var(--gold);}
+  .num.act{background:var(--accent);}
+  .title-row{display:flex; align-items:center;}
+  footer{text-align:center; padding:24px; color:var(--muted); font-size:0.78rem;}
+  #map{height:420px; width:100%; border-radius:10px;}
+  .legend{
+    display:flex; flex-wrap:wrap; gap:10px 16px; padding:10px 6px 2px; font-size:0.78rem; color:var(--muted);
+  }
+  .legend span{display:flex; align-items:center; gap:6px;}
+  .legend i{width:11px; height:11px; border-radius:50%; display:inline-block; border:1px solid rgba(0,0,0,0.15);}
+  .map-note{font-size:0.8rem; color:var(--muted); padding:2px 6px 6px;}
+  .leaflet-popup-content{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; font-size:0.85rem;}
+  .leaflet-popup-content b{color:var(--navy);}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Galicia, Spain</h1>
+  <p>August 3–13, 2026 &nbsp;•&nbsp; Trip Itinerary</p>
+</header>
+
+<div class="day-nav">
+  <a href="#itinerary">Itinerary</a>
+  <a href="#map-section">Map</a>
+  <a href="#flights">Flights</a>
+  <a href="#zurich">Zürich Layover</a>
+  <a href="#car">Rental Car</a>
+  <a href="#hotels">Hotels</a>
+  <a href="#caves">Caves</a>
+  <a href="#activities">Activities</a>
+</div>
+
+<div class="wrap">
+
+  <h2 class="section" id="itinerary">Trip at a Glance</h2>
+  <div class="card">
+    <div class="timeline">
+      <div class="tl-item"><div class="tl-date">Mon Aug 3</div><div class="tl-desc">Depart Boston (BOS) 9:40pm</div></div>
+      <div class="tl-item"><div class="tl-date">Tue Aug 4</div><div class="tl-desc">Arrive Santiago (SCQ) 7:10pm via Zürich → check in at Hotel Praza Quintana</div></div>
+      <div class="tl-item"><div class="tl-date">Wed Aug 5</div><div class="tl-desc">Santiago de Compostela — explore the old town</div></div>
+      <div class="tl-item"><div class="tl-date">Thu Aug 6</div><div class="tl-desc">Check out Praza Quintana → check in at Hotel Atalaia (1 night)</div></div>
+      <div class="tl-item"><div class="tl-date">Fri Aug 7</div><div class="tl-desc">Check out Atalaia → pick up rental car at Santiago Compostela train station, 11:00am → drive to Samos, check in at Casas de Outeiro</div></div>
+      <div class="tl-item"><div class="tl-date">Aug 7–13</div><div class="tl-desc">Based in Samos — day trips (caves, waterfalls, O Cebreiro, Ribeira Sacra, etc.)</div></div>
+      <div class="tl-item"><div class="tl-date">Thu Aug 13</div><div class="tl-desc">Check out Casas de Outeiro → return car at Santiago airport, 7:00am → fly home via Newark, land Boston 4:48pm</div></div>
+    </div>
+  </div>
+
+  <h2 class="section" id="flights">Flights — United/Swiss/Edelweiss</h2>
+  <div class="card">
+    <div class="card-title">Confirmation <span class="badge">G8CGPN</span></div>
+    <div class="card-sub">3 travelers</div>
+
+    <div class="row"><span class="k">Aug 3, 9:40pm</span><span class="v">BOS → ZRH (LX53, Swiss)</span></div>
+    <div class="row"><span class="k">Aug 4, 10:55am</span><span class="v">arrive Zürich</span></div>
+    <div class="row"><span class="k">Aug 4, 4:40pm</span><span class="v">ZRH → SCQ (LX8224, Edelweiss)</span></div>
+    <div class="row"><span class="k">Aug 4, 7:10pm</span><span class="v">arrive Santiago de Compostela</span></div>
+    <div class="row"><span class="k">Aug 13, 10:00am</span><span class="v">SCQ → EWR (UA221)</span></div>
+    <div class="row"><span class="k">Aug 13, 11:50am</span><span class="v">arrive Newark</span></div>
+    <div class="row"><span class="k">Aug 13, 3:24pm</span><span class="v">EWR → BOS (UA2433)</span></div>
+    <div class="row"><span class="k">Aug 13, 4:48pm</span><span class="v">arrive Boston</span></div>
+
+    <div class="conf">
+      Seats (SCQ→EWR / EWR→BOS): 32A/30A · 32B/30B · 32C/30C<br>
+      Checked bags: 1st free, 2nd bag $130 each way
+    </div>
+  </div>
+
+  <h2 class="section" id="map-section">Map</h2>
+  <div class="card" style="padding:10px;">
+    <div id="map"></div>
+    <div class="legend">
+      <span><i style="background:#1b2a4a;"></i>Hotels &amp; base (1–3)</span>
+      <span><i style="background:#c8a35a;"></i>Caves (4–8)</span>
+      <span><i style="background:#8a9a5b;"></i>Activities (9–18)</span>
+    </div>
+    <div class="map-note">Numbers on the map match the numbered items in the Caves and Activities sections below. Pins in tightly clustered areas (Serra do Courel caves, Samos) are spread slightly for readability — see each card for exact directions.</div>
+  </div>
+
+  <h2 class="section" id="zurich">Zürich Layover — Aug 4</h2>
+  <div class="card">
+    <div class="card-title">You have ~5h45m on the ground <span class="badge">10:55am–4:40pm</span></div>
+    <div class="card-sub">Enough time to leave the airport and see central Zürich, if you keep it simple.</div>
+
+    <p style="font-size:0.9rem; margin:10px 0;">
+      Since you're arriving from Boston, you'll clear Swiss/Schengen passport control right after landing — this happens automatically whether or not you leave the airport, so there's no extra step to "unlock" a city trip.
+    </p>
+
+    <div class="row"><span class="k">1. Land &amp; clear passport control</span><span class="v">~20–30 min</span></div>
+    <div class="row"><span class="k">2. Follow signs to "Bahnhof"</span><span class="v">train station is inside the airport, below the terminal — no need to exit security</span></div>
+    <div class="row"><span class="k">3. Train to Zürich HB</span><span class="v">~10–15 min, trains every ~10 min, buy at SBB machine or app</span></div>
+    <div class="row"><span class="k">4. Explore Old Town</span><span class="v">~2.5–3 hours realistic</span></div>
+    <div class="row"><span class="k">5. Train back to airport</span><span class="v">~10–15 min</span></div>
+    <div class="row"><span class="k">6. Re-clear security</span><span class="v">be back ~2 hrs before 4:40pm departure = aim to leave the city by ~2:00pm</span></div>
+
+    <div class="conf">
+      <b>Bags:</b> since you're all carry-on + personal item only (no checked bags), there's nothing to claim — just head straight for the train with your bags in hand. If you'd rather not lug them around the Altstadt, self-service SBB lockers are at <b>Check-in 3, Airport Shopping</b> (next to the SBB ticket machines, on the train station level) — open 24/7, sizes S–XXL, standard rental 6 hours.
+    </div>
+
+    <p style="font-size:0.9rem; margin:14px 0 6px;"><b>With ~2.5–3 hours in the Altstadt (Old Town):</b></p>
+    <p style="font-size:0.88rem; color:var(--muted); margin:0;">
+      Walk from Zürich HB down Bahnhofstrasse (the main shopping street) toward the river. Cross into the Altstadt for cobblestone lanes, then see the twin churches — <b>Grossmünster</b> and <b>Fraumünster</b> (the Fraumünster has stained-glass windows by Chagall) — connected by the Münsterbrücke bridge over the Limmat. If you have extra time, walk down to the edge of <b>Lake Zürich</b> for a quick lake view, and grab Swiss chocolate before heading back. Keep the plan loose — the point is a relaxed walk, not a checklist.
+    </p>
+  </div>
+
+  <h2 class="section" id="car">Rental Car — SIXT</h2>
+  <div class="card">
+    <div class="card-title">Booking <span class="badge">9737138066</span></div>
+    <div class="card-sub">Compact Sedan — CUPRA Leon, Seat Leon, VW Golf or similar · Automatic · 5 seats</div>
+    <div class="row"><span class="k">Pickup</span><span class="v">Fri Aug 7, 11:00am<br>Santiago Compostela Station (train station)</span></div>
+    <div class="row"><span class="k">Return</span><span class="v">Thu Aug 13, 7:00am<br>Santiago de Compostela Airport</span></div>
+    <div class="row"><span class="k">Total due at pickup</span><span class="v">€771.91</span></div>
+    <div class="conf">
+      Free cancellation until Aug 7. Refundable €300 deposit hold at pickup.<br>
+      Bring: physical driver's license + valid ID/passport for each driver, physical credit/debit card in renter's name.<br>
+      <a class="link" href="https://www.sixt.com/account/#/booking-access" target="_blank" rel="noopener">Manage booking online</a> (enter booking number 9737138066)
+    </div>
+  </div>
+
+  <h2 class="section" id="hotels">Hotels</h2>
+
+  <div class="card">
+    <div class="title-row"><span class="num">1</span><div class="card-title">Hotel Praza Quintana <span class="badge">Aug 4–6</span></div></div>
+    <div class="card-sub">Rua da Conga 9, Santiago de Compostela, 15704 · <a class="link" href="tel:+34981515749">+34 981 515 749</a> · <a class="link" href="https://www.hotelprazaquintana.com" target="_blank" rel="noopener">website</a></div>
+    <div class="row"><span class="k">Booking ref</span><span class="v"><b>BB26032220407207</b></span></div>
+    <div class="row"><span class="k">Check-in</span><span class="v">Aug 4, from 8:00pm</span></div>
+    <div class="row"><span class="k">Check-out</span><span class="v">Aug 6</span></div>
+    <div class="row"><span class="k">Room</span><span class="v">Double + sofa bed, 3 adults</span></div>
+    <div class="row"><span class="k">Total</span><span class="v">€425.26</span></div>
+    <div class="conf">Located a short walk from the Cathedral and Plaza del Obradoiro.</div>
+  </div>
+
+  <div class="card">
+    <div class="title-row"><span class="num">1</span><div class="card-title">Hotel Atalaia <span class="badge">Aug 6–7</span></div></div>
+    <div class="card-sub">Rúa da Algalia de Arriba nº44, 15704 Santiago de Compostela · <a class="link" href="tel:+34981566373">+34 981 566 373</a> · <a class="link" href="mailto:info@atalaiabnb.com">info@atalaiabnb.com</a> · <a class="link" href="https://www.atalaiabnb.com" target="_blank" rel="noopener">website</a></div>
+    <div class="row"><span class="k">Reservation #</span><span class="v"><b>19033</b></span></div>
+    <div class="row"><span class="k">Check-in</span><span class="v">Aug 6, after 2:00pm</span></div>
+    <div class="row"><span class="k">Check-out</span><span class="v">Aug 7, before 12:00pm</span></div>
+    <div class="row"><span class="k">Rooms</span><span class="v">Individual (1) + 2× Doble standard (2 each, twin beds requested) + Doble superior (2)</span></div>
+    <div class="row"><span class="k">Total</span><span class="v">€468.55 (incl. tourist tax)</span></div>
+    <div class="conf">Nearby parking: Parking La Salle (~€17/24h) or Parking Xoan XIII (7-day tourist pass €31.31).</div>
+  </div>
+
+  <div class="card">
+    <div class="title-row"><span class="num">3</span><div class="card-title">Casas de Outeiro, Samos <span class="badge">Aug 7–13</span></div></div>
+    <div class="card-sub">Calle Fontao 15, 27620 Samos, Lugo · <a class="link" href="tel:+34680379969">+34 680 379 969</a> · <a class="link" href="mailto:info@casasdeouteiro.com">info@casasdeouteiro.com</a> · <a class="link" href="https://www.casasdeouteiro.com" target="_blank" rel="noopener">website</a></div>
+    <div class="row"><span class="k">Check-in</span><span class="v">from 3:00pm (remote — WhatsApp instructions day-of)</span></div>
+    <div class="row"><span class="k">Check-out</span><span class="v">before 12:00pm</span></div>
+    <div class="row"><span class="k">Booking 1</span><span class="v"><b>1-3915945</b> — Casa S.Vento, 2 adults<br>€630 total (€189 paid, €441 due)</span></div>
+    <div class="row"><span class="k">Booking 2</span><span class="v"><b>1-3915925</b> — Casa Vella, 6 adults<br>€780 total (€234 paid, €546 due)</span></div>
+    <div class="conf">6 nights, 6 nights. No oven (microwave only). Pets allowed with conditions — see full email if bringing a dog.</div>
+  </div>
+
+  <h2 class="section" id="caves">Caves</h2>
+  <p style="color:var(--muted); font-size:0.88rem; margin-top:-4px;">Your #1 pick first, then the other options from the original activities list, in their original order — all book through the same site unless noted.</p>
+
+  <div class="card act-card picked">
+    <div class="title-row"><span class="num cave">4</span><div class="card-title">Cova do Rei Cintolo <span class="pick-tag">PICKED FOR YOU</span></div></div>
+    <div class="card-sub">Mondoñedo, Lugo · ~1.5 hrs north of Samos</div>
+    <p style="font-size:0.9rem; margin:8px 0;">
+      Galicia's <b>largest cave</b> — a 6.5 km network of tunnels across three levels with an underground lake, dramatic stalactites, stalagmites, columns and flowstone. It's a proper walk-through experience on even, flat ground — no rappelling, no squeezing through tight passages, no prior caving skill needed — but it still looks genuinely spectacular. Combine with Mondoñedo's Gothic cathedral, and it's only 30 min further to Praia das Catedrais for a full day out.
+    </p>
+    <div class="row"><span class="k">Price</span><span class="v">€15/person</span></div>
+    <div class="row"><span class="k">Min age</span><span class="v">12</span></div>
+    <div class="row"><span class="k">Duration</span><span class="v">~1.5–2 hours</span></div>
+    <div class="conf">
+      <b>Booking:</b> required, by phone — Mondoñedo Tourist Office, <a class="link" href="tel:+34982524338">+34 982 52 43 38</a>. It books up, so call early.
+    </div>
+  </div>
+
+  <div class="card act-card alt">
+    <div class="title-row"><span class="num cave">5</span><div class="card-title">Accessible Caving — Folgoso do Courel</div></div>
+    <div class="card-sub">Serra do Courel · ~43 min from Samos · closest cave option</div>
+    <p style="font-size:0.88rem; margin:6px 0 0;">An introductory, beginner-designed caving experience — helmet, headlamp and harness provided, guided through galleries with stalactites, stalagmites and underground pools. No prior spelunking experience needed.</p>
+    <div class="row"><span class="k">Price</span><span class="v">From €50/person</span></div>
+    <div class="row"><span class="k">What to bring</span><span class="v">Closed-toe shoes with grip, clothes okay to get dirty, light layer</span></div>
+    <div class="conf"><b>Booking:</b> required — <a class="link" href="https://www.picuco.com/en-es/activities/caving-expedition-folgoso-do-courel-lugo" target="_blank" rel="noopener">picuco.com</a></div>
+  </div>
+
+  <div class="card act-card alt">
+    <div class="title-row"><span class="num cave">6</span><div class="card-title">Guided Caving — Sobredo</div></div>
+    <div class="card-sub">Serra do Courel · ~45–50 min from Samos</div>
+    <p style="font-size:0.88rem; margin:6px 0 0;">A different cave system within Serra do Courel, formed by water dissolving through limestone. Guide covers the area's geology and Roman-era mining history; horseshoe bat colonies and karst formations inside. Good backup if Folgoso is fully booked.</p>
+    <div class="row"><span class="k">Price</span><span class="v">From €50/person</span></div>
+    <div class="conf"><b>Booking:</b> required — <a class="link" href="https://www.picuco.com/en-es/activities/guided-caving-in-sobredo-sierra-do-courel" target="_blank" rel="noopener">picuco.com</a></div>
+  </div>
+
+  <div class="card act-card alt">
+    <div class="title-row"><span class="num cave">7</span><div class="card-title">Caving — Buraca das Choias</div></div>
+    <div class="card-sub">Serra do Courel · ~40–50 min from Samos · more adventurous</div>
+    <p style="font-size:0.88rem; margin:6px 0 0;">One of the most spectacular caves in the area — two underground lakes with crystal-clear water, tunnels over 30m high, glowing moss and bat colonies. More of a scramble than Cova do Rei Cintolo: you'll likely get wet, and it's a tighter, more adventurous experience.</p>
+    <div class="row"><span class="k">Price</span><span class="v">From €55/person (some sources list €35)</span></div>
+    <div class="row"><span class="k">Min age</span><span class="v">12</span></div>
+    <div class="row"><span class="k">What to bring</span><span class="v">Hiking boots, towel, clothes that can get wet</span></div>
+    <div class="conf"><b>Booking:</b> required — <a class="link" href="https://www.picuco.com/en-es/activities/caving-in-buraca-das-choias-lugo" target="_blank" rel="noopener">picuco.com</a></div>
+  </div>
+
+  <div class="card act-card alt">
+    <div class="title-row"><span class="num cave">8</span><div class="card-title">Beginner Caving — Seoane do Courel</div></div>
+    <div class="card-sub">Serra do Courel · ~35–40 min from Samos · closest after Folgoso</div>
+    <p style="font-size:0.88rem; margin:6px 0 0;">Another beginner-level option, based in the charming village of Seoane do Courel at the confluence of two rivers. No demanding physical challenge — good for true first-timers. The village has a Nature Interpretation Center worth a stop before or after.</p>
+    <div class="row"><span class="k">Price</span><span class="v">From €50/person</span></div>
+    <div class="conf"><b>Booking:</b> required — <a class="link" href="https://www.picuco.com/en-es/activities/caving-initiation-seoane-do-courel" target="_blank" rel="noopener">picuco.com</a></div>
+  </div>
+
+  <h2 class="section" id="activities">Activities</h2>
+  <p style="color:var(--muted); font-size:0.88rem; margin-top:-4px;">Everything else on your radar — some need advance booking, most you can just drive to.</p>
+
+  <div class="card act-card">
+    <div class="title-row"><span class="num act">9</span><div class="card-title">Tirolina das Minas — Mountain Zipline</div></div>
+    <div class="card-sub">~1.5 hrs from Samos, A Pontenova · €15/person</div>
+    <p style="font-size:0.88rem; margin:6px 0 0;">Galicia's longest zipline: 300 meters long with an 80-meter drop, strung along the old aerial tramway route that once carried iron ore between the Consuelo and Boulloso mines — so you fly across a green mountain valley with old mining structures below. A real "through the mountains" ride, not a treetop course.</p>
+    <div class="conf"><b>Booking:</b> required — <a class="link" href="https://reservaonline.support/tirolinadasminas" target="_blank" rel="noopener">reservaonline.support/tirolinadasminas</a>. Book ahead in summer.</div>
+  </div>
+
+  <div class="card act-card">
+    <div class="title-row"><span class="num act">10</span><div class="card-title">O Cebreiro</div></div>
+    <div class="card-sub">~32 min from Samos</div>
+    <p style="font-size:0.88rem; margin:6px 0 0;">A tiny stone village at 1,293m altitude, right on the Camino de Santiago, famous for its round thatched-roof <i>pallozas</i> (pre-Roman Celtic stone huts) and a 9th-century church. Spectacular natural mirador over the Ancares mountains. Parking is tight in summer; if the village lot is full, park in Pedrafita do Cebreiro just below and walk up or grab a taxi.</p>
+    <div class="conf"><b>Booking:</b> none — just drive and park.</div>
+  </div>
+
+  <div class="card act-card">
+    <div class="title-row"><span class="num act">11</span><div class="card-title">Río Oribio / Zona Fluvial de Teiguín — River Swim</div></div>
+    <div class="card-sub">Right in Samos</div>
+    <p style="font-size:0.88rem; margin:6px 0 0;">A river recreation area just outside the Samos town center, on the Camino Francés — shady picnic spots, stone benches, barbecues, and two swimming pools fed by the Río Oribio (one for adults, one for kids).</p>
+    <div class="conf"><b>Booking:</b> none — free and open, just show up.</div>
+  </div>
+
+  <div class="card act-card">
+    <div class="title-row"><span class="num act">12</span><div class="card-title">Cascada de Santalla — Waterfall</div></div>
+    <div class="card-sub">~10 min from Samos (Santalla, on the Río Louzara)</div>
+    <p style="font-size:0.88rem; margin:6px 0 0;">A ~25m waterfall reached via an easy 1 km trail, right in the Samos area — the closest waterfall option, and easy to combine with the river swim spot the same day.</p>
+    <div class="conf"><b>Booking:</b> none — just drive and hike the 1 km trail.</div>
+  </div>
+
+  <div class="card act-card">
+    <div class="title-row"><span class="num act">13</span><div class="card-title">Fervenza de Augacaída — Waterfall</div></div>
+    <div class="card-sub">~1 hr from Samos, Pantón (Ribeira Sacra)</div>
+    <p style="font-size:0.88rem; margin:6px 0 0;">Often called the most spectacular waterfall in Galicia — a 40m drop with a trail, stairs and walkways leading to a viewpoint close enough to feel the spray. Worth the extra drive if you want the "wow" waterfall rather than the closer, smaller one.</p>
+    <div class="conf"><b>Booking:</b> none — free trail, just drive and walk in.</div>
+  </div>
+
+  <div class="card act-card">
+    <div class="title-row"><span class="num act">14</span><div class="card-title">Praia das Catedrais (Cathedrals Beach)</div></div>
+    <div class="card-sub">~2 hrs north</div>
+    <p style="font-size:0.88rem; margin:6px 0 0;">At low tide, walk through enormous natural rock arches and sea caves. Time your visit ~2 hrs around low tide (check Meteogalicia). Pairs well with Cova do Rei Cintolo — only 30 min apart.</p>
+    <div class="conf"><b>Booking:</b> required in summer, free — reserve at <a class="link" href="https://catedrais.xunta.gal" target="_blank" rel="noopener">catedrais.xunta.gal</a> (slots open ~2 weeks ahead).</div>
+  </div>
+
+  <div class="card act-card">
+    <div class="title-row"><span class="num act">15</span><div class="card-title">Ribeira Sacra Boat Cruise</div></div>
+    <div class="card-sub">~45 min south, Doade embarcadero · ~€12–15/person, ~1.5 hrs</div>
+    <p style="font-size:0.88rem; margin:6px 0 0;">Catamaran cruise through the dramatic Sil River Canyon with terraced vineyards on towering cliffs. No physical effort — just relax and enjoy the views.</p>
+    <div class="row"><span class="k">Aug departures</span><span class="v">12:00, 13:30, 16:30, 18:00</span></div>
+    <div class="conf"><b>Booking:</b> strongly recommended — book online at <a class="link" href="https://riosil.com" target="_blank" rel="noopener">riosil.com</a>. July/August sailings often sell out same-day. Arrive at least 30 min before departure.</div>
+  </div>
+
+  <div class="card act-card">
+    <div class="title-row"><span class="num act">16</span><div class="card-title">Fragas do Eume</div></div>
+    <div class="card-sub">~2 hrs northwest · closed Mondays</div>
+    <p style="font-size:0.88rem; margin:6px 0 0;">One of Europe's best-preserved Atlantic rainforests, with the 10th-century Monastery of Caaveiro deep in the woods. In summer, park at the Visitor Center and take the free shuttle bus. Bring cash, water and hiking shoes.</p>
+    <div class="conf"><b>Booking:</b> none required — free entry. Optional: call the Visitor Center (<a class="link" href="tel:+34981432528">+34 981 432 528</a>) to confirm the summer bus is running.</div>
+  </div>
+
+  <div class="card act-card">
+    <div class="title-row"><span class="num act">17</span><div class="card-title">Castelo de Pambre — Castle</div></div>
+    <div class="card-sub">~1–1.25 hrs from Samos, Palas de Rei</div>
+    <p style="font-size:0.88rem; margin:6px 0 0;">A genuinely cool 14th-century castle — square with four corner towers and an 11-meter keep you can climb for views over the Río Pambre valley. The only Galician castle with a military character that survived the 1467 Irmandiño revolts, recently restored with an exhibit inside.</p>
+    <div class="row"><span class="k">Hours</span><span class="v">Apr–Oct: Tue–Sun 11:00–14:00 &amp; 16:00–20:00<br>Nov–Mar: Tue–Sun 12:00–17:30</span></div>
+    <div class="row"><span class="k">Price</span><span class="v">€3 (free on Wednesdays)</span></div>
+    <div class="conf"><b>Booking:</b> not required for individuals — just show up during opening hours. Call ahead if you want to confirm or arrange a guided visit: <a class="link" href="tel:+34628262251">+34 628 262 251</a>.</div>
+  </div>
+
+  <div class="card act-card">
+    <div class="title-row"><span class="num act">18</span><div class="card-title">Manzaneda Mountain Station — Zipline + Adventure Park</div></div>
+    <div class="card-sub">~2 hrs from Samos, A Pobra de Trives (Ourense) · alternative if Pontenova is booked up</div>
+    <p style="font-size:0.88rem; margin:6px 0 0;">A ski station in summer mode: a 250m giant zipline hitting ~45 km/h, plus a 16-challenge adventure park with 3 more ziplines, rope bridges and obstacles strung across the mountainside. Bigger day out than Tirolina das Minas but a longer drive.</p>
+    <div class="row"><span class="k">Hours</span><span class="v">Summer, 10:00–19:00</span></div>
+    <div class="conf"><b>Booking:</b> recommended — one ticket covers all activities. Call <a class="link" href="tel:+34988309090">+34 988 30 90 90</a> to reserve, or check <a class="link" href="https://www.manzaneda.com" target="_blank" rel="noopener">manzaneda.com</a> for same-day availability.</div>
+  </div>
+
+</div>
+
+<footer>Built for your Aug 2026 Galicia trip · Save this page to your phone's home screen for offline access</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+  var map = L.map('map', { scrollWheelZoom: false }).setView([43.0, -7.55], 8);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors',
+    maxZoom: 18
+  }).addTo(map);
+
+  function numIcon(num, color){
+    return L.divIcon({
+      className: '',
+      html: '<div style="width:24px;height:24px;border-radius:50%;background:'+color+';border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.4);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:-apple-system,sans-serif;">'+num+'</div>',
+      iconSize: [24,24],
+      iconAnchor: [12,12]
+    });
+  }
+
+  var colors = { base: '#1b2a4a', cave: '#c8a35a', act: '#8a9a5b' };
+
+  var points = [
+    {n:1, lat:42.8805, lng:-8.5456, cat:'base', title:'1 · Santiago de Compostela', desc:'Hotel Praza Quintana (Aug 4–6) &amp; Hotel Atalaia (Aug 6–7)'},
+    {n:2, lat:42.8963, lng:-8.4115, cat:'base', title:'2 · Santiago Airport (SCQ)', desc:'Rental car return, Aug 13'},
+    {n:3, lat:42.7375, lng:-7.3287, cat:'base', title:'3 · Samos', desc:'Casas de Outeiro — home base Aug 7–13'},
+
+    {n:4, lat:43.4193, lng:-7.3617, cat:'cave', title:'4 · Cova do Rei Cintolo', desc:'Mondoñedo — the picked cave, ~1.5 hrs from Samos'},
+    {n:5, lat:42.578, lng:-7.198, cat:'cave', title:'5 · Folgoso do Courel', desc:'Accessible caving, ~43 min from Samos'},
+    {n:6, lat:42.632, lng:-7.218, cat:'cave', title:'6 · Sobredo', desc:'Guided caving, ~45–50 min from Samos'},
+    {n:7, lat:42.598, lng:-7.140, cat:'cave', title:'7 · Buraca das Choias', desc:'More adventurous caving, ~40–50 min from Samos'},
+    {n:8, lat:42.652, lng:-7.163, cat:'cave', title:'8 · Seoane do Courel', desc:'Beginner caving, ~35–40 min from Samos'},
+
+    {n:9, lat:43.3567, lng:-7.1963, cat:'act', title:'9 · Tirolina das Minas', desc:'Galicia\'s longest zipline (300m), A Pontenova, ~1.5 hrs'},
+    {n:10, lat:42.7069, lng:-7.0459, cat:'act', title:'10 · O Cebreiro', desc:'Pallozas village &amp; mirador, ~32 min from Samos'},
+    {n:11, lat:42.757, lng:-7.293, cat:'act', title:'11 · Río Oribio / Teiguín', desc:'River swim, right in Samos'},
+    {n:12, lat:42.712, lng:-7.368, cat:'act', title:'12 · Cascada de Santalla', desc:'25m waterfall, ~10 min from Samos'},
+    {n:13, lat:42.4614, lng:-7.6111, cat:'act', title:'13 · Fervenza de Augacaída', desc:'40m waterfall near Pantón, ~1 hr from Samos'},
+    {n:14, lat:43.5561, lng:-7.2181, cat:'act', title:'14 · Praia das Catedrais', desc:'Cathedrals Beach — reserve for summer, ~2 hrs north'},
+    {n:15, lat:42.4915, lng:-7.6383, cat:'act', title:'15 · Ribeira Sacra Boat Cruise', desc:'Sil Canyon catamaran, ~45 min south'},
+    {n:16, lat:43.4692, lng:-8.0182, cat:'act', title:'16 · Fragas do Eume', desc:'Ancient forest &amp; Monastery of Caaveiro, ~2 hrs'},
+    {n:17, lat:42.8555, lng:-7.8970, cat:'act', title:'17 · Castelo de Pambre', desc:'14th-century castle near Palas de Rei, ~1–1.25 hrs'},
+    {n:18, lat:42.3392, lng:-7.1737, cat:'act', title:'18 · Manzaneda Mountain Station', desc:'250m zipline + adventure park, ~2 hrs'}
+  ];
+
+  var latLngs = [];
+  points.forEach(function(p){
+    L.marker([p.lat, p.lng], {icon: numIcon(p.n, colors[p.cat])})
+      .addTo(map)
+      .bindPopup('<b>'+p.title+'</b><br>'+p.desc);
+    latLngs.push([p.lat, p.lng]);
+  });
+  map.fitBounds(latLngs, { padding: [20, 20] });
+</script>
+
+</body>
+</html>
